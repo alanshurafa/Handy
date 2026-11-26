@@ -784,7 +784,9 @@
       "historyLimit": {
         "title": "Előzmények korlátja",
         "description": "A megőrzött előzménybejegyzések legnagyobb száma",
-        "entries": "bejegyzés"
+        "entries": "bejegyzés",
+        "warningTitle": "A felvételek törlődhetnek",
+        "warningDescription": "Az új korlátot meghaladó bejegyzések a következő felvételkor törlődnek."
       },
       "recordingRetention": {
         "title": "Felvételek automatikus törlése",
@@ -794,7 +796,9 @@
         "days3": "3 nap után",
         "weeks2": "2 hét után",
         "months3": "3 hónap után",
-        "placeholder": "Megőrzési idő kiválasztása..."
+        "placeholder": "Megőrzési idő kiválasztása...",
+        "warningTitle": "Automatikus törlés bekapcsolva",
+        "warningDescription": "A megőrzési időnél régebbi felvételek a következő felvételkor törlődnek."
       },
       "alwaysOnMicrophone": {
         "label": "Mindig bekapcsolt mikrofon",
