@@ -4,7 +4,10 @@ use crate::audio_toolkit::constants;
 
 pub const VAD_PREFILL_MS: u64 = 450;
 pub const VAD_OFFLINE_HANGOVER_MS: u64 = 450;
-pub const VAD_STREAMING_HANGOVER_MS: u64 = 1650;
+/// Silence fed to a live stream after speech ends. It must outlast the
+/// streaming model's lookahead (Parakeet holds back up to ~1.9 s), or the last
+/// words stay out of the live preview until the user speaks again.
+pub const VAD_STREAMING_HANGOVER_MS: u64 = 2500;
 pub const VAD_ONSET_MS: u64 = 60;
 
 /// Convert a VAD timing duration to whole detector frames, rounding up so an
@@ -106,7 +109,7 @@ mod tests {
     fn duration_profiles_preserve_silero_timings() {
         assert_eq!(frames_for_duration_ms(VAD_PREFILL_MS, 512), 15);
         assert_eq!(frames_for_duration_ms(VAD_OFFLINE_HANGOVER_MS, 512), 15);
-        assert_eq!(frames_for_duration_ms(VAD_STREAMING_HANGOVER_MS, 512), 52);
+        assert_eq!(frames_for_duration_ms(VAD_STREAMING_HANGOVER_MS, 512), 79);
         assert_eq!(frames_for_duration_ms(VAD_ONSET_MS, 512), 2);
     }
 
@@ -114,7 +117,7 @@ mod tests {
     fn duration_profiles_round_up_for_earshot_frames() {
         assert_eq!(frames_for_duration_ms(VAD_PREFILL_MS, 256), 29);
         assert_eq!(frames_for_duration_ms(VAD_OFFLINE_HANGOVER_MS, 256), 29);
-        assert_eq!(frames_for_duration_ms(VAD_STREAMING_HANGOVER_MS, 256), 104);
+        assert_eq!(frames_for_duration_ms(VAD_STREAMING_HANGOVER_MS, 256), 157);
         assert_eq!(frames_for_duration_ms(VAD_ONSET_MS, 256), 4);
     }
 }
