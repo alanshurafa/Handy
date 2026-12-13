@@ -35,7 +35,7 @@ Normal paste preferences still apply. If you do not want a space added after an 
 2. Click the transcript in the overlay. Recording continues while you edit, and new speech is merged into the draft. Your manual corrections take precedence.
 3. Choose **Stop & review** or press **Ctrl+Enter** to stop recording and wait for the remaining speech to finish transcribing. The normal stop shortcut also leaves an open editor ready for review.
 4. Read the final draft. If recognition could not be merged safely, **Latest recognition** appears separately so you can copy any missing words into your draft.
-5. Choose **Paste** (**Ctrl+Shift+Enter**) to put the reviewed draft in the destination and keep typing there, or **Paste + Enter** (**Ctrl+Enter**) to paste and then press Enter, which sends it in a chat or message field. The two buttons decide this for a reviewed draft whatever **Auto Submit** is set to; **Paste + Enter** presses the key chosen under Auto Submit (Enter by default). Enter alone inserts a line break. Moving focus away does not paste.
+5. Choose **Paste** to put the reviewed draft in the destination and keep typing there, or **Paste + Enter** to paste and then press Enter, which sends it in a chat or message field. The default follows **Auto Submit**: with it on, **Paste + Enter** is highlighted and on **Ctrl+Enter**; with it off, **Paste** is. **Ctrl+Shift+Enter** always does the other one, so nothing changes unless you choose the other button. **Paste + Enter** presses the key chosen under Auto Submit (Enter by default). Enter alone inserts a line break. Moving focus away does not paste.
 
 **Cancel** or **Escape** discards the editor draft without pasting. Ordinary dictation keeps its existing behavior when you do not open the editor.
 

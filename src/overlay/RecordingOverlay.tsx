@@ -32,6 +32,9 @@ const isNoticeState = (state: OverlayState) =>
 // Number of reactive bars in the waveform (the simple, smoothed style shared by
 // every overlay form). Mic levels arrive as 16 FFT buckets; we take the first N.
 const WAVE_BARS = 9;
+// Review shortcuts: Ctrl+Enter does the default button, Ctrl+Shift+Enter the other.
+const DEFAULT_SHORTCUT = "Ctrl+Enter";
+const OTHER_SHORTCUT = "Ctrl+Shift+Enter";
 
 // Only call out a model load in the Live preview once it has run this long.
 // Warm loads finish in well under this (~0.2s on Apple Silicon, ~1.5s on a
@@ -86,6 +89,9 @@ const RecordingOverlay: React.FC = () => {
   const [editError, setEditError] = useState<string | null>(null);
   const [editRequested, setEditRequested] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // Which review button is the default (highlighted, Ctrl+Enter). It follows
+  // Auto Submit so nobody's Ctrl+Enter starts sending unless they turned that on.
+  const [autoSubmit, setAutoSubmit] = useState(false);
   const editRef = useRef<OverlayEditSnapshot | null>(null);
   const editRequestedRef = useRef(false);
   const draftRef = useRef("");
@@ -210,6 +216,7 @@ const RecordingOverlay: React.FC = () => {
             setPosition(
               settings.data.overlay_position === "top" ? "top" : "bottom",
             );
+            setAutoSubmit(settings.data.auto_submit === true);
           }
         } catch {
           // Keep the previous/default placement if settings can't be read.
@@ -592,7 +599,7 @@ const RecordingOverlay: React.FC = () => {
               void cancelEdit();
             } else if (event.key === "Enter" && event.ctrlKey) {
               event.preventDefault();
-              void pasteDraft(!event.shiftKey);
+              void pasteDraft(event.shiftKey ? !autoSubmit : autoSubmit);
             }
           }}
         >
@@ -672,18 +679,23 @@ const RecordingOverlay: React.FC = () => {
               <>
                 <button
                   type="button"
+                  className={autoSubmit ? undefined : "sedit-paste"}
                   disabled={!ready}
                   onClick={() => void pasteDraft(false)}
-                  title={t("overlay.editPasteShortcut")}
+                  title={t("overlay.editPasteShortcut", {
+                    shortcut: autoSubmit ? OTHER_SHORTCUT : DEFAULT_SHORTCUT,
+                  })}
                 >
                   {t("overlay.editPaste")}
                 </button>
                 <button
                   type="button"
-                  className="sedit-paste"
+                  className={autoSubmit ? "sedit-paste" : undefined}
                   disabled={!ready}
                   onClick={() => void pasteDraft(true)}
-                  title={t("overlay.editPasteEnterShortcut")}
+                  title={t("overlay.editPasteEnterShortcut", {
+                    shortcut: autoSubmit ? DEFAULT_SHORTCUT : OTHER_SHORTCUT,
+                  })}
                 >
                   {t("overlay.editPasteEnter")}
                 </button>
