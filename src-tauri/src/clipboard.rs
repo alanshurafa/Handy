@@ -929,15 +929,18 @@ fn sends_keys(paste_method: PasteMethod) -> bool {
 /// thread: it sleeps between steps (input injection hops via `with_enigo`).
 pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
     let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
-    paste_inner(text, app_handle)
+    paste_inner(text, app_handle, None)
 }
 
 /// Reviewed text is never injected into an unverified foreground window.
+/// `press_enter` is the reviewer's explicit choice, so it replaces the Auto
+/// Submit setting for this paste; the configured submit key still applies.
 pub fn paste_to_target(
     text: String,
     app_handle: AppHandle,
     target: crate::overlay_edit::focus::PasteTarget,
     session: u64,
+    press_enter: bool,
 ) -> Result<(), String> {
     let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     target.restore(&app_handle)?;
@@ -949,15 +952,22 @@ pub fn paste_to_target(
     let _target = ReviewTargetGuard;
     // A blocked paste counts as failed here, so the editor keeps the reviewed
     // draft instead of dropping text that never arrived.
-    match paste_inner(text, app_handle)? {
+    match paste_inner(text, app_handle, Some(press_enter))? {
         PasteOutcome::Pasted => Ok(()),
         PasteOutcome::Blocked => Err("The focused window is elevated and blocked the paste".into()),
     }
 }
 
-fn paste_inner(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
+fn paste_inner(
+    text: String,
+    app_handle: AppHandle,
+    auto_submit: Option<bool>,
+) -> Result<PasteOutcome, String> {
     check_review_target()?;
-    let settings = get_settings(&app_handle);
+    let mut settings = get_settings(&app_handle);
+    if let Some(auto_submit) = auto_submit {
+        settings.auto_submit = auto_submit;
+    }
 
     // Windows drops the keystrokes Handy sends to an elevated window and may
     // not say so, so ask before pasting instead of trusting the result. The

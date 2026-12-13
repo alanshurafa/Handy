@@ -4,15 +4,15 @@ This is Alan's fork of [cjpais/Handy](https://github.com/cjpais/Handy), adding l
 
 ## What this fork adds
 
-| Feature                       | Where                             | Behavior                                                                                                                                                                         |
-| ----------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spoken snippets               | Snippets settings screen          | Map a spoken phrase such as “my work email” to an exact email address or other saved text. Add, edit, remove, and enable individual entries.                                     |
-| Live transcript editing       | Live recording overlay on Windows | Click the transcript to edit while recording continues. Manual corrections take precedence over recognition updates; uncertain merges expose the latest recognition separately.  |
-| Review before paste           | Live transcript editor            | **Stop & review** finishes recognition without sending text. **Paste** sends the reviewed draft to the captured destination. A reported failure keeps the draft available.       |
-| Local deterministic expansion | Final transcription output        | Whole phrases match without case sensitivity; whitespace differences are ignored. Longer phrases win at the same position. Inserted text is literal and is never expanded again. |
-| Runtime undo                  | Snippets toggle                   | Off by default. Turning it off immediately returns output to ordinary Handy behavior without deleting saved entries.                                                             |
-| Preserve recognition history  | History                           | The original transcription is retained. Final expanded text is also stored in the existing processed-text field when it differs.                                                 |
-| Protect fork installation     | Updater                           | Upstream self-updates are disabled so an official Handy release cannot silently remove this fork's features. Install fork updates manually.                                      |
+| Feature                       | Where                             | Behavior                                                                                                                                                                                                                   |
+| ----------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spoken snippets               | Snippets settings screen          | Map a spoken phrase such as “my work email” to an exact email address or other saved text. Add, edit, remove, and enable individual entries.                                                                               |
+| Live transcript editing       | Live recording overlay on Windows | Click the transcript to edit while recording continues. Manual corrections take precedence over recognition updates; uncertain merges expose the latest recognition separately.                                            |
+| Review before paste           | Live transcript editor            | **Stop & review** finishes recognition without sending text. **Paste** puts the reviewed draft in the captured destination; **Paste + Enter** also presses Enter to send it. A reported failure keeps the draft available. |
+| Local deterministic expansion | Final transcription output        | Whole phrases match without case sensitivity; whitespace differences are ignored. Longer phrases win at the same position. Inserted text is literal and is never expanded again.                                           |
+| Runtime undo                  | Snippets toggle                   | Off by default. Turning it off immediately returns output to ordinary Handy behavior without deleting saved entries.                                                                                                       |
+| Preserve recognition history  | History                           | The original transcription is retained. Final expanded text is also stored in the existing processed-text field when it differs.                                                                                           |
+| Protect fork installation     | Updater                           | Upstream self-updates are disabled so an official Handy release cannot silently remove this fork's features. Install fork updates manually.                                                                                |
 
 Snippet expansion uses the existing dictation shortcut and runs locally. Phrase matching is deterministic; it does not use fuzzy autocorrect or regex rules.
 
@@ -35,7 +35,7 @@ Normal paste preferences still apply. If you do not want a space added after an 
 2. Click the transcript in the overlay. Recording continues while you edit, and new speech is merged into the draft. Your manual corrections take precedence.
 3. Choose **Stop & review** or press **Ctrl+Enter** to stop recording and wait for the remaining speech to finish transcribing. The normal stop shortcut also leaves an open editor ready for review.
 4. Read the final draft. If recognition could not be merged safely, **Latest recognition** appears separately so you can copy any missing words into your draft.
-5. Choose **Paste** or press **Ctrl+Enter** again to send the reviewed draft. Enter alone inserts a line break. Moving focus away does not paste.
+5. Choose **Paste** (**Ctrl+Shift+Enter**) to put the reviewed draft in the destination and keep typing there, or **Paste + Enter** (**Ctrl+Enter**) to paste and then press Enter, which sends it in a chat or message field. The two buttons decide this for a reviewed draft whatever **Auto Submit** is set to; **Paste + Enter** presses the key chosen under Auto Submit (Enter by default). Enter alone inserts a line break. Moving focus away does not paste.
 
 **Cancel** or **Escape** discards the editor draft without pasting. Ordinary dictation keeps its existing behavior when you do not open the editor.
 

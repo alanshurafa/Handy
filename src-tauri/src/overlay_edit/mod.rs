@@ -300,6 +300,7 @@ pub async fn submit_overlay_edit(
     user_revision: u64,
     base_asr: String,
     text: String,
+    press_enter: bool,
 ) -> Result<(), String> {
     check_window(&window)?;
     let phase = {
@@ -342,7 +343,7 @@ pub async fn submit_overlay_edit(
         }
         Ok(())
     } else {
-        paste_review(app, session_id, user_revision, base_asr, text).await
+        paste_review(app, session_id, user_revision, base_asr, text, press_enter).await
     }
 }
 
@@ -369,6 +370,7 @@ async fn paste_review(
     revision: u64,
     base_asr: String,
     text: String,
+    press_enter: bool,
 ) -> Result<(), String> {
     let (target, submitted, history_id) = {
         let editor = app.state::<OverlayEditor>();
@@ -401,7 +403,7 @@ async fn paste_review(
             }
         }
         if !submitted.is_empty() {
-            crate::clipboard::paste_to_target(submitted, handle.clone(), target, id)?;
+            crate::clipboard::paste_to_target(submitted, handle.clone(), target, id, press_enter)?;
         } else {
             target.restore(&handle)?;
         }

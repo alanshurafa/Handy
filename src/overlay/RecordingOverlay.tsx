@@ -511,7 +511,9 @@ const RecordingOverlay: React.FC = () => {
       });
   };
 
-  const pasteDraft = async () => {
+  // While recording this only stops for review, so `pressEnter` matters once
+  // the final draft is on screen: the reviewer picks paste or paste-and-send.
+  const pasteDraft = async (pressEnter: boolean) => {
     const current = editRef.current;
     if (
       !current ||
@@ -528,6 +530,7 @@ const RecordingOverlay: React.FC = () => {
         draftRevisionRef.current,
         baseAsrRef.current,
         draftRef.current,
+        pressEnter,
       );
       if (result.status === "error") throw new Error(result.error);
     } catch {
@@ -589,7 +592,7 @@ const RecordingOverlay: React.FC = () => {
               void cancelEdit();
             } else if (event.key === "Enter" && event.ctrlKey) {
               event.preventDefault();
-              void pasteDraft();
+              void pasteDraft(!event.shiftKey);
             }
           }}
         >
@@ -655,19 +658,37 @@ const RecordingOverlay: React.FC = () => {
             <button type="button" onClick={() => void cancelEdit()}>
               {t("overlay.editCancel")}
             </button>
-            <button
-              type="button"
-              className="sedit-paste"
-              disabled={!ready}
-              onClick={() => void pasteDraft()}
-              title={t(
-                recording
-                  ? "overlay.editStopReviewShortcut"
-                  : "overlay.editPasteShortcut",
-              )}
-            >
-              {t(recording ? "overlay.editStopReview" : "overlay.editPaste")}
-            </button>
+            {recording ? (
+              <button
+                type="button"
+                className="sedit-paste"
+                disabled={!ready}
+                onClick={() => void pasteDraft(false)}
+                title={t("overlay.editStopReviewShortcut")}
+              >
+                {t("overlay.editStopReview")}
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  disabled={!ready}
+                  onClick={() => void pasteDraft(false)}
+                  title={t("overlay.editPasteShortcut")}
+                >
+                  {t("overlay.editPaste")}
+                </button>
+                <button
+                  type="button"
+                  className="sedit-paste"
+                  disabled={!ready}
+                  onClick={() => void pasteDraft(true)}
+                  title={t("overlay.editPasteEnterShortcut")}
+                >
+                  {t("overlay.editPasteEnter")}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

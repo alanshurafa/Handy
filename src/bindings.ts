@@ -376,9 +376,9 @@ async updateOverlayEditDraft(sessionId: number, userRevision: number, baseAsr: s
     else return { status: "error", error: e  as any };
 }
 },
-async submitOverlayEdit(sessionId: number, userRevision: number, baseAsr: string, text: string) : Promise<Result<null, string>> {
+async submitOverlayEdit(sessionId: number, userRevision: number, baseAsr: string, text: string, pressEnter: boolean) : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("submit_overlay_edit", { sessionId, userRevision, baseAsr, text }) };
+    return { status: "ok", data: await TAURI_INVOKE("submit_overlay_edit", { sessionId, userRevision, baseAsr, text, pressEnter }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
