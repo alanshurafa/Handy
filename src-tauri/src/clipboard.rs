@@ -943,6 +943,7 @@ pub fn paste_to_target(
     press_enter: bool,
 ) -> Result<(), String> {
     let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
+    crate::overlay_edit::focus::wait_for_keys_released();
     target.restore(&app_handle)?;
     *REVIEW_TARGET.lock().unwrap_or_else(|e| e.into_inner()) = Some(ReviewTarget {
         target,

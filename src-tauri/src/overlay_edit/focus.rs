@@ -12,6 +12,30 @@ pub fn supported() -> bool {
     cfg!(target_os = "windows")
 }
 
+/// The reviewer may still be holding the shortcut that asked for the paste
+/// (Ctrl+Enter or Ctrl+Shift+Enter). Injected while those keys are down, Ctrl+V
+/// would arrive as Ctrl+Shift+V, Enter as Ctrl+Enter, and a held Enter would
+/// repeat into the destination. Give the keyboard a moment to be released; a
+/// key held past the deadline does not block the paste.
+#[cfg(target_os = "windows")]
+pub fn wait_for_keys_released() {
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetAsyncKeyState(vkey: i32) -> i16;
+    }
+    // VK_RETURN, VK_SHIFT, VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN
+    const KEYS: [i32; 6] = [0x0D, 0x10, 0x11, 0x12, 0x5B, 0x5C];
+    let deadline = std::time::Instant::now() + std::time::Duration::from_millis(1500);
+    while std::time::Instant::now() < deadline
+        && KEYS.iter().any(|&key| unsafe { GetAsyncKeyState(key) } < 0)
+    {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+}
+
+#[cfg(not(target_os = "windows"))]
+pub fn wait_for_keys_released() {}
+
 impl PasteTarget {
     #[cfg(target_os = "windows")]
     pub fn capture(overlay: &tauri::WebviewWindow) -> Result<Self, String> {

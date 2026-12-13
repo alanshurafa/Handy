@@ -1381,8 +1381,6 @@ sha256: string | null } } |
  */
 "Local"
 export type ModelUnloadTimeout = "never" | "immediately" | "min_2" | "min_5" | "min_10" | "min_15" | "hour_1" | "sec_15"
-export type OverlayEditPhase = "inactive" | "recording" | "finalizing" | "review" | "pasting"
-export type OverlayEditSnapshot = { session_id: number; phase: OverlayEditPhase; text: string; asr_text: string; revision: number; user_revision: number; conflict: boolean; paste_requested: boolean; supported: boolean }
 export type Notice = { code: NoticeCode; level: NoticeLevel; source: NoticeSource; 
 /**
  * What only Rust knows, such as a model name or a raw error.
@@ -1416,6 +1414,8 @@ notices: Notice[];
  * `None` when a notice was cleared.
  */
 raised: Notice | null }
+export type OverlayEditPhase = "inactive" | "recording" | "finalizing" | "review" | "pasting"
+export type OverlayEditSnapshot = { session_id: number; phase: OverlayEditPhase; text: string; asr_text: string; revision: number; user_revision: number; conflict: boolean; paste_requested: boolean; supported: boolean }
 export type OverlayPosition = "top" | "bottom"
 /**
  * Which recording overlay to display. `Minimal` and `Live` share one base
