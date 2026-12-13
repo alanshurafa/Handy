@@ -110,11 +110,18 @@ fn remember_rejection(key: String) {
     }
 }
 
+/// Output cap for the Custom provider. Without one, a local model that loops
+/// keeps generating until the post-processing timeout. Ample for a cleaned-up
+/// dictation; hosted providers are left alone, as some reject `max_tokens`.
+const CUSTOM_MAX_TOKENS: u32 = 4096;
+
 #[derive(Debug, Serialize)]
 struct ChatCompletionRequest {
     model: String,
     messages: Vec<ChatMessage>,
     stream: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    max_tokens: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     response_format: Option<ResponseFormat>,
     #[serde(flatten)]
@@ -493,6 +500,7 @@ pub async fn send_chat_completion_with_schema(
         model: model.to_string(),
         messages,
         stream: false,
+        max_tokens: (provider.id == "custom").then_some(CUSTOM_MAX_TOKENS),
         response_format,
         reasoning,
     };
@@ -768,6 +776,7 @@ mod tests {
                 content: "hi".to_string(),
             }],
             stream: false,
+            max_tokens: None,
             response_format: None,
             reasoning,
         };
