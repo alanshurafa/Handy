@@ -896,10 +896,9 @@ impl AudioRecordingManager {
                         mute_guard.prev_muted, muted_now
                     );
                     mute_guard.failed = true;
-                    // Reads as unmuted: Handy changed nothing, so stop has
-                    // nothing to restore. Unknown: keep the restore, so a mute
-                    // that took effect unseen is never left on.
-                    mute_guard.did_mute = muted_now.is_none();
+                    // Keep the restore at stop anyway, so a mute that took
+                    // effect late or unseen is never left on.
+                    mute_guard.did_mute = true;
                     return;
                 }
             }
