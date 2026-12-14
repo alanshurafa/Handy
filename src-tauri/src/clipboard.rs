@@ -678,6 +678,13 @@ fn send_key_combo_via_wtype(paste_method: &PasteMethod) -> Result<(), String> {
 
     let output = Command::new("wtype")
         .args(&args)
+        // wtype gives each key it names the next keycode of a fresh keymap, so the paste key
+        // would be the keymap's highest keycode. GTK3 on Wayland never finds that keycode
+        // when it matches shortcuts (its keymap lookup stops one short of the maximum), so
+        // Ctrl+V and Shift+Insert did nothing in GTK3 apps. Naming one more key that
+        // produces nothing moves the paste key down. Releasing a key that was never
+        // pressed has no effect in apps.
+        .args(["-p", "VoidSymbol"])
         .output()
         .map_err(|e| format!("Failed to execute wtype: {}", e))?;
 
