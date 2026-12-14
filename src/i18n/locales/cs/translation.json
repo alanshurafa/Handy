@@ -956,6 +956,8 @@
     "pasteBlockedElevated": "Aktivní aplikace běží jako správce, takže do ní Handy nemůže vkládat. Přepis můžete zkopírovat z Historie.",
     "postProcessFailedTitle": "Vloženo bez následného zpracování",
     "postProcessFailed": "Následné zpracování se nedokončilo, takže byl přepis vložen beze změn.",
+    "outputMuteFailedTitle": "Tento výstup nelze ztlumit",
+    "outputMuteFailed": "Tento zvukový výstup nemá přepínač ztlumení, takže funkce Ztlumit při nahrávání ho nemohla ztlumit.",
     "filePostProcessFailedTitle": "Přepsáno bez následného zpracování",
     "filePostProcessFailed": "Následné zpracování se nedokončilo, takže byl přepis uložen beze změn.",
     "fileTranscriptionFailedTitle": "Přepis souboru selhal",

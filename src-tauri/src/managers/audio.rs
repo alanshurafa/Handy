@@ -355,10 +355,13 @@ pub enum MicrophoneMode {
 /// exactly as it was. `did_mute` is true while our mute is active; `prev_muted`
 /// is the system mute state captured just before we muted, used to decide
 /// whether to unmute on stop (so a system that was already muted stays muted).
+/// `failed` is set when the output stayed audible, until the session's stop
+/// takes it with `take_mute_failed`.
 #[derive(Debug, Default, Clone, Copy)]
 struct MuteState {
     did_mute: bool,
     prev_muted: Option<bool>,
+    failed: bool,
 }
 
 /// The persisted microphone preference currently in effect. Clamshell and
@@ -880,9 +883,35 @@ impl AudioRecordingManager {
         if *is_open {
             mute_guard.prev_muted = get_mute();
             set_mute(true);
+
+            // macOS: a USB interface or an aggregate/multi-output device has no
+            // mute switch, and both CoreAudio and osascript silently do nothing
+            // on it (#998). Read the switch back to tell the user.
+            #[cfg(target_os = "macos")]
+            {
+                let muted_now = get_mute();
+                if muted_now != Some(true) {
+                    warn!(
+                        "Mute While Recording could not mute the output device (prev_muted={:?}, now={:?})",
+                        mute_guard.prev_muted, muted_now
+                    );
+                    mute_guard.failed = true;
+                    // Keep the restore at stop anyway, so a mute that took
+                    // effect late or unseen is never left on.
+                    mute_guard.did_mute = true;
+                    return;
+                }
+            }
+
             mute_guard.did_mute = true;
             debug!("Mute applied (prev_muted={:?})", mute_guard.prev_muted);
         }
+    }
+
+    /// Whether this session's mute left the output audible. Reading it resets
+    /// it, so a recording reports it at most once.
+    pub fn take_mute_failed(&self) -> bool {
+        std::mem::take(&mut self.mute_state.lock().unwrap().failed)
     }
 
     /// Removes mute if it was applied, restoring the system's prior mute state
@@ -1149,6 +1178,10 @@ impl AudioRecordingManager {
         // Cancel any pending lazy close (no-op in always-on mode, where
         // closes are never scheduled).
         self.close_generation.fetch_add(1, Ordering::SeqCst);
+
+        // A cancelled recording never takes its mute failure; don't report it
+        // for this one.
+        self.mute_state.lock().unwrap().failed = false;
 
         // A recorder can fail just before this start, ahead of its failure
         // handler; the start then reports it. Reopen and try once more.
