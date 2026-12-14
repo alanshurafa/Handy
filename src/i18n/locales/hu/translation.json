@@ -956,6 +956,8 @@
     "pasteBlockedElevated": "Az aktív alkalmazás rendszergazdaként fut, ezért a Handy nem tud beilleszteni bele. Az átiratot az Előzményekből másolhatod ki.",
     "postProcessFailedTitle": "Beillesztve utófeldolgozás nélkül",
     "postProcessFailed": "Az utófeldolgozás nem fejeződött be, ezért az eredeti átirat lett beillesztve.",
+    "outputMuteFailedTitle": "Ez a kimenet nem némítható",
+    "outputMuteFailed": "Ennek a hangkimenetnek nincs némító kapcsolója, ezért a Némítás felvétel közben nem tudta elnémítani.",
     "filePostProcessFailedTitle": "Átírva utófeldolgozás nélkül",
     "filePostProcessFailed": "Az utófeldolgozás nem fejeződött be, ezért az eredeti átirat lett mentve.",
     "fileTranscriptionFailedTitle": "A fájl átírása sikertelen",

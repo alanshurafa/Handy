@@ -766,6 +766,9 @@ impl ShortcutAction for TranscribeAction {
 
         // Unmute before playing audio feedback so the stop sound is audible
         rm.remove_mute();
+        // Reported with the result, so the dictation's own success doesn't
+        // clear it.
+        let mute_failed = rm.take_mute_failed();
 
         // Play audio feedback for recording stop
         play_feedback_sound(app, SoundType::Stop);
@@ -983,11 +986,15 @@ impl ShortcutAction for TranscribeAction {
                                                             NoticeSource::Dictation,
                                                         );
                                                     }
-                                                    let notice = post_process_failed.then(|| {
-                                                        Notice::new(
-                                                            NoticeCode::PostProcessFailed,
-                                                            NoticeSource::Dictation,
-                                                        )
+                                                    let warning = if post_process_failed {
+                                                        Some(NoticeCode::PostProcessFailed)
+                                                    } else if mute_failed {
+                                                        Some(NoticeCode::OutputMuteFailed)
+                                                    } else {
+                                                        None
+                                                    };
+                                                    let notice = warning.map(|code| {
+                                                        Notice::new(code, NoticeSource::Dictation)
                                                     });
                                                     (TranscriptionOutcome::Typed, notice)
                                                 }
