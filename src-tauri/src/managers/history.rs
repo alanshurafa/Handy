@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::fs;
 use std::path::PathBuf;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 use tauri_specta::Event;
 
 use crate::language_detection::{LanguageDecision, LanguageSource};
@@ -109,6 +109,13 @@ impl HistoryManager {
             fs::create_dir_all(&recordings_dir)?;
             debug!("Created recordings directory: {:?}", recordings_dir);
         }
+
+        // History playback is the only use of the asset protocol, so this is
+        // the only directory it serves. Added here, not in tauri.conf.json,
+        // because portable mode keeps recordings beside the executable.
+        app_handle
+            .asset_protocol_scope()
+            .allow_directory(&recordings_dir, true)?;
 
         let manager = Self {
             app_handle: app_handle.clone(),
