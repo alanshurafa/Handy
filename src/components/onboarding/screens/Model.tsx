@@ -36,6 +36,7 @@ import { OnboardingShell, ScreenHeader, ScreenMain } from "../OnboardingShell";
 import { useOnboardingStore } from "../onboardingStore";
 import { useDownloadWords } from "../DownloadStatus";
 import { languageName } from "@/lib/constants/languages";
+import type { ModelInfo } from "@/bindings";
 import type { CatalogModel, ModelRow, PickRole } from "@/lib/models/catalog";
 import type { useOnboardingModels } from "../useOnboardingModels";
 import { moveModels } from "./modelTransitions";
@@ -70,7 +71,7 @@ interface ModelProps {
   progress?: { index: number; count: number };
   models: Models;
   onBack?: () => void;
-  /** The picked model (catalog id), once Download or Continue is pressed. */
+  /** The picked model (see infoForPick), once Download or Continue is pressed. */
   onChoose: (modelId: string) => void;
 }
 
@@ -100,9 +101,15 @@ export const Model: React.FC<ModelProps> = ({
   const selectedId = modelId ?? downloadId ?? pick?.model.id ?? null;
   const isPick = (id: string | null) =>
     !!id && picks.some((p) => p.model.id === id);
+  // One row for a model on disk that isn't in the catalog. Settings has the rest.
+  const local =
+    models.local.find((m) => m.id === selectedId) ??
+    models.local.find((m) => m.id === downloadId) ??
+    models.local[0];
+  const localSelected = !!local && local.id === selectedId;
   // A model picked from the full list stays as a fourth card unless a pick.
   const extraId =
-    selectedId && !isPick(selectedId)
+    selectedId && !isPick(selectedId) && !localSelected
       ? selectedId
       : isPick(extraModelId)
         ? null
@@ -470,12 +477,41 @@ export const Model: React.FC<ModelProps> = ({
     );
   };
 
+  /** The local model's line. Nothing is known about it but its size. */
+  const localLine = (info: ModelInfo) => (
+    <button
+      key={info.id}
+      type="button"
+      role="radio"
+      aria-checked={localSelected}
+      {...vt(info.id)}
+      data-vt-row=""
+      onClick={() => choose(info.id, true)}
+      className={`flex w-full min-w-0 cursor-pointer items-center gap-[10px] whitespace-nowrap rounded-card border-[1.5px] bg-background px-5 py-[8px] text-start text-small text-text hover:bg-wash [view-transition-class:mf-row_mf-box] ${localSelected ? "border-plum-pick" : "border-line hover:border-ink-3"}`}
+    >
+      {mark(info.id, localSelected)}
+      <b {...vt(info.id, "r")} className={`${roleBase} text-label text-text`}>
+        {t("settings.models.sections.yours")}
+      </b>
+      <span
+        {...vt(info.id, "d")}
+        className="min-w-0 flex-[1_1_0] overflow-hidden text-ellipsis text-ink-3"
+      >
+        {info.name}
+      </span>
+      <span {...vt(info.id, "s")} className={`${sizeClass} ms-0`}>
+        {formatModelSize(info.size_mb)}
+      </span>
+    </button>
+  );
+
   /* ---------------- the footer ---------------- */
 
   // Nothing to download for a model on disk, or the one already downloading.
   // Its download stopped: the button downloads it again.
   const selectedState = models.downloadState(selected).state;
   const continuing =
+    localSelected ||
     selectedState === "ready" ||
     (downloadId === selectedId && selectedState !== "failed");
   // Switching mid-download pauses it (the partial stays on disk), so no dialog.
@@ -521,7 +557,7 @@ export const Model: React.FC<ModelProps> = ({
       const row = rowFor(p.model.id);
       if (!row) return null;
       if (p.model.id === selectedId) return fullCard(row, p.role);
-      return extra ? oneLine(row, p.role) : card(row, p.role);
+      return extra || local ? oneLine(row, p.role) : card(row, p.role);
     });
     if (extra)
       items.push(
@@ -529,6 +565,7 @@ export const Model: React.FC<ModelProps> = ({
           ? fullCard(extra, "extra")
           : oneLine(extra, "extra"),
       );
+    if (local) items.push(localLine(local));
     return (
       <OnboardingShell
         progress={progress}

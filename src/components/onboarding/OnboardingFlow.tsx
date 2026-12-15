@@ -62,14 +62,24 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     const { downloadId } = useOnboardingStore.getState();
     if (downloadId) {
       const model = models.offered.find((m) => m.id === downloadId);
-      if (model && models.downloadState(model).state === "none")
-        store.set({ downloadFailed: true });
+      if (model && models.downloadState(model).state === "none") {
+        // Added by hand after the download failed: carry on with that one.
+        if (models.local.length)
+          store.set({ modelId: null, downloadId: models.local[0].id });
+        else store.set({ downloadFailed: true });
+      } else if (!models.infoForPick(downloadId)) {
+        // Its file is gone.
+        store.set({ modelId: null, downloadId: null });
+      }
       return;
     }
     const onDisk = models.offered.filter(
       (m) => models.infoFor(m)?.is_downloaded,
     );
-    if (!onDisk.length) return;
+    if (!onDisk.length) {
+      if (models.local.length) store.set({ downloadId: models.local[0].id });
+      return;
+    }
     const selected = models.catalogFor(settings?.selected_model ?? "");
     const chosen =
       onDisk.find((m) => m.id === selected?.id) ??
@@ -81,7 +91,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   // Select the picked model as soon as it's on disk, so Try it can use it.
   const downloaded = models.offered.find((m) => m.id === store.downloadId);
-  const downloadedInfo = downloaded && models.infoFor(downloaded);
+  const downloadedInfo = models.infoForPick(store.downloadId);
   useEffect(() => {
     if (preview || !downloadedInfo?.is_downloaded) return;
     if (currentModel !== downloadedInfo.id) selectModel(downloadedInfo.id);
@@ -174,7 +184,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   const downloadNow = preview
     ? ({ state: "ready" } as const)
     : models.downloadState(downloaded);
-  const modelReady = downloadNow.state === "ready";
+  const modelReady =
+    downloadNow.state === "ready" || (!downloaded && !!downloadedInfo);
 
   const saveLanguages = () => {
     if (preview) return;
@@ -238,7 +249,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
           finished={step === "done"}
           // Falls back to the selected model in a preview.
           model={
-            downloaded ?? models.catalogFor(settings?.selected_model ?? "")
+            downloaded ??
+            downloadedInfo ??
+            models.catalogFor(settings?.selected_model ?? "")
           }
           ready={modelReady}
           download={<DownloadStatus models={models} model={downloaded} />}

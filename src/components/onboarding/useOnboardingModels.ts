@@ -1,5 +1,6 @@
 import { useModelStore } from "@/stores/modelStore";
 import { useModelCatalog } from "@/hooks/useModelCatalog";
+import type { ModelInfo } from "@/bindings";
 import type { CatalogModel } from "@/lib/models/catalog";
 import {
   downloadStateOf,
@@ -23,6 +24,19 @@ export const useOnboardingModels = (languages: string[]) => {
   const failedId = useOnboardingStore((s) =>
     s.downloadFailed ? s.downloadId : null,
   );
+
+  // On disk but not offered: added by hand, or an old .bin download. With no
+  // network these are the only models that can work.
+  const offeredIds = new Set(models.offered.map((m) => models.infoFor(m)?.id));
+  const local = sources.models.filter(
+    (m) => m.is_downloaded && !offeredIds.has(m.id),
+  );
+
+  /** The app's model for a pick: a catalog id, or a local model's own id. */
+  const infoForPick = (id: string | null): ModelInfo | undefined => {
+    const model = models.offered.find((m) => m.id === id);
+    return model ? models.infoFor(model) : local.find((m) => m.id === id);
+  };
 
   const downloadState = (model: CatalogModel | undefined): DownloadState => {
     const info = model && models.infoFor(model);
@@ -48,5 +62,5 @@ export const useOnboardingModels = (languages: string[]) => {
     });
   };
 
-  return { ...models, downloadState, startDownload };
+  return { ...models, local, infoForPick, downloadState, startDownload };
 };

@@ -153,7 +153,7 @@ interface TryItProps {
   os: OSType;
   /** Open directly on All set. */
   finished: boolean;
-  model: CatalogModel | undefined;
+  model: Pick<CatalogModel, "name"> | undefined;
   /** The model is on disk. */
   ready: boolean;
   /** Download status, shown in All set's panel while in progress. */
