@@ -1436,6 +1436,11 @@ impl AudioRecordingManager {
                 self.set_state(&mut state, RecordingState::Idle);
                 drop(state);
 
+                // Unmute here, as a normal stop does. Closing the stream also
+                // unmutes, but an always-on microphone never closes it and a
+                // lazy close comes 30 s later.
+                self.remove_mute();
+
                 if let Some(microphone) = self.recorder.lock().unwrap().as_ref() {
                     let _ = self.collect_recording(microphone); // Discard the result
                 }
