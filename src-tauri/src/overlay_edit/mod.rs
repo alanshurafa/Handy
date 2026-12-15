@@ -203,6 +203,12 @@ fn check_window(window: &WebviewWindow) -> Result<(), String> {
 }
 
 fn reset_focus(app: &AppHandle) {
+    // The overlay only ever takes focus where editing is supported. Elsewhere
+    // it is still unfocusable, and on macOS it is an NSPanel, which tao's
+    // set_focusable panics on, taking Handy down on every cancel.
+    if !focus::supported() {
+        return;
+    }
     if let Some(w) = app.get_webview_window("recording_overlay") {
         let _ = w.set_focusable(false);
     }
