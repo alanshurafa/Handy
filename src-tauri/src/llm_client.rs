@@ -110,11 +110,25 @@ fn remember_rejection(key: String) {
     }
 }
 
+/// Custom endpoints (base_url|model) that rejected `max_tokens`, remembered for
+/// the lifetime of the process like the reasoning rejections above.
+fn output_cap_rejections() -> &'static Mutex<HashSet<String>> {
+    static REJECTED: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+    REJECTED.get_or_init(|| Mutex::new(HashSet::new()))
+}
+
+/// Output cap for the Custom provider. Without one, a local model that loops
+/// keeps generating until the post-processing timeout. Ample for a cleaned-up
+/// dictation; hosted providers are left alone, as some reject `max_tokens`.
+const CUSTOM_MAX_TOKENS: u32 = 4096;
+
 #[derive(Debug, Serialize)]
 struct ChatCompletionRequest {
     model: String,
     messages: Vec<ChatMessage>,
     stream: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    max_tokens: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     response_format: Option<ResponseFormat>,
     #[serde(flatten)]
@@ -489,10 +503,17 @@ pub async fn send_chat_completion_with_schema(
         ReasoningParams::default()
     };
 
+    let cap_rejected = output_cap_rejections()
+        .lock()
+        .map(|set| set.contains(&key))
+        .unwrap_or(false);
+    let max_tokens = (provider.id == "custom" && !cap_rejected).then_some(CUSTOM_MAX_TOKENS);
+
     let mut request_body = ChatCompletionRequest {
         model: model.to_string(),
         messages,
         stream: false,
+        max_tokens,
         response_format,
         reasoning,
     };
@@ -545,7 +566,34 @@ pub async fn send_chat_completion_with_schema(
                 "Retry without reasoning fields succeeded; '{}' (model '{}') will skip them from now on",
                 sanitized_url_for_log(base_url), model
             );
-            remember_rejection(key);
+            remember_rejection(key.clone());
+        }
+    }
+
+    // Still refused: the endpoint may not accept `max_tokens`. Send the plain
+    // request, so the cap never breaks a server that works without it.
+    if matches!(status.as_u16(), 400 | 422) && request_body.max_tokens.is_some() {
+        let error_text = response.text().await.unwrap_or_else(|e| {
+            report_reqwest_error("Failed to read output cap rejection response", &e)
+        });
+        info!(
+            "Endpoint rejected request with an output cap (status {}): {}. Retrying without max_tokens",
+            status, error_text
+        );
+
+        request_body.max_tokens = None;
+        response = client
+            .post(&url)
+            .json(&request_body)
+            .send()
+            .await
+            .map_err(|e| report_reqwest_error("HTTP retry failed", &e))?;
+        status = response.status();
+
+        if status.is_success() {
+            if let Ok(mut set) = output_cap_rejections().lock() {
+                set.insert(key);
+            }
         }
     }
 
@@ -768,6 +816,7 @@ mod tests {
                 content: "hi".to_string(),
             }],
             stream: false,
+            max_tokens: None,
             response_format: None,
             reasoning,
         };
