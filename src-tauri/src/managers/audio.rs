@@ -1473,6 +1473,9 @@ impl AudioRecordingManager {
                 // unmutes, but an always-on microphone never closes it and a
                 // lazy close comes 30 s later.
                 self.remove_mute();
+                // A cancelled take reports nothing, so drop its mute warning
+                // instead of leaving it for the next take to raise.
+                let _ = self.take_mute_failed();
 
                 if let Some(microphone) = self.recorder.lock().unwrap().as_ref() {
                     let _ = self.collect_recording(microphone); // Discard the result
