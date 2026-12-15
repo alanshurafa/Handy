@@ -336,15 +336,18 @@ The typical paths are:
 
 - **macOS**: `~/Library/Application Support/com.pais.handy/`
 - **Windows**: `C:\Users\{username}\AppData\Roaming\com.pais.handy\`
-- **Linux**: `~/.config/com.pais.handy/`
+- **Linux**: `~/.local/share/com.pais.handy/`
 
 #### Step 2: Create Models Directory
 
 Inside your app data directory, create a `models` folder if it doesn't already exist:
 
 ```bash
-# macOS/Linux
+# macOS
 mkdir -p ~/Library/Application\ Support/com.pais.handy/models
+
+# Linux
+mkdir -p ~/.local/share/com.pais.handy/models
 
 # Windows (PowerShell)
 New-Item -ItemType Directory -Force -Path "$env:APPDATA\com.pais.handy\models"
